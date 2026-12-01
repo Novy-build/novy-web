@@ -1,5 +1,6 @@
 import type { DataCollection } from '@domain/entities/appData';
 import type { AssistantProposalV1 } from '@domain/entities/assistant';
+import { validateProject } from '@domain/validation/projectValidation';
 
 export function assistantProposalTitle(proposal: AssistantProposalV1): string {
   const screens = proposal.preview.document.screens;
@@ -35,4 +36,23 @@ export function assistantPreviewCollections(proposal: AssistantProposalV1): Data
     createdAt: new Date(0),
     updatedAt: new Date(0),
   }));
+}
+
+export interface AssistantPreviewValidation {
+  isValid: boolean;
+  /** Distinct blocking messages, bounded so the sheet stays readable. */
+  messages: string[];
+}
+
+/**
+ * Validate the compiled preview with the same rules the editor applies after
+ * Apply, so a draft that cannot open is never offered as usable.
+ */
+export function assistantPreviewValidation(proposal: AssistantProposalV1): AssistantPreviewValidation {
+  const report = validateProject(proposal.preview.document, assistantPreviewCollections(proposal));
+  const errors = report.issues.filter((issue) => issue.severity === 'error');
+  return {
+    isValid: errors.length === 0,
+    messages: [...new Set(errors.map((issue) => issue.message))].slice(0, 4),
+  };
 }

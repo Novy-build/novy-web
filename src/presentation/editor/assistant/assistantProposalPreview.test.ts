@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AssistantProposalV1 } from '@domain/entities/assistant';
-import { assistantPreviewCollections, assistantProposalRagDisclosure, assistantProposalTitle } from './assistantProposalPreview';
+import { assistantPreviewCollections, assistantPreviewValidation, assistantProposalRagDisclosure, assistantProposalTitle } from './assistantProposalPreview';
 
 const PROPOSAL: AssistantProposalV1 = {
   id: 'draft', projectId: 'project', baseRevision: 1, message: 'Build inventory',
@@ -67,6 +67,24 @@ describe('assistant proposal preview', () => {
       remoteProfiles: ['openrouter-chat'],
     });
     expect(assistantProposalRagDisclosure(PROPOSAL)).toEqual({ usesRag: false, remoteProfiles: [] });
+  });
+
+  it('blocks drafts whose compiled document fails project validation', () => {
+    expect(assistantPreviewValidation(PROPOSAL).isValid).toBe(true);
+
+    const invalid: AssistantProposalV1 = {
+      ...PROPOSAL,
+      preview: {
+        ...PROPOSAL.preview,
+        document: {
+          ...PROPOSAL.preview.document,
+          screens: [{ ...PROPOSAL.preview.document.screens[0]!, bottomAnchorNodeId: 'missing' }],
+        },
+      },
+    };
+    const result = assistantPreviewValidation(invalid);
+    expect(result.isValid).toBe(false);
+    expect(result.messages.join(' ')).toMatch(/bottom|anchor/i);
   });
 });
 

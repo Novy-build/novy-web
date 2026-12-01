@@ -266,7 +266,11 @@ export interface EditorState {
 }
 
 // ZOOM_LIMITS is re-exported from ./geometry to keep a single source of truth.
-export function createEditorState(document: ProjectDocument, projectType: ProjectType = 'app'): EditorState {
+export function createEditorState(
+  document: ProjectDocument,
+  projectType: ProjectType = 'app',
+  lastSavedAt: Date | null = null,
+): EditorState {
   return {
     projectType,
     document,
@@ -281,7 +285,7 @@ export function createEditorState(document: ProjectDocument, projectType: Projec
     dropIndicator: null,
     hasUnsavedChanges: false,
     isSaving: false,
-    lastSavedAt: null,
+    lastSavedAt,
     autosaveError: null,
   };
 }

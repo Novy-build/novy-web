@@ -9,7 +9,7 @@ import { AssistantModeMenu } from './AssistantModeMenu';
 import { AssistantModelSettingsPopover } from './AssistantModelSettingsPopover';
 import { AssistantProposalCard } from './AssistantProposalCard';
 import { AssistantProposalActions } from './AssistantProposalActions';
-import { assistantPreviewCollections, assistantProposalTitle } from './assistantProposalPreview';
+import { assistantPreviewCollections, assistantPreviewValidation, assistantProposalTitle } from './assistantProposalPreview';
 import { PreviewOverlay } from '../workspace/PreviewOverlay';
 import { VisualCaptureStage } from './VisualCaptureStage';
 import { captureScreenFrames, screensForCapture } from './visualCapture';
@@ -32,6 +32,10 @@ export function AssistantSheet({ conversation, onClose, helpRequest }: Assistant
   } = conversation;
   const visibleMessages = useMemo(() => messages.filter((message) => message.mode === mode), [messages, mode]);
   const pendingMessage = [...visibleMessages].reverse().find((message) => message.status === 'pending' && message.proposal);
+  const pendingPreviewValidation = useMemo(
+    () => (pendingMessage?.proposal ? assistantPreviewValidation(pendingMessage.proposal) : null),
+    [pendingMessage],
+  );
   const [previewMessageId, setPreviewMessageId] = useState<string | null>(null);
   const previewMessage = messages.find((message) => message.id === previewMessageId);
   const previewProposal = previewMessage?.proposal;
@@ -403,7 +407,9 @@ export function AssistantSheet({ conversation, onClose, helpRequest }: Assistant
         ) : null}
         {pendingMessage?.proposal ? (
           <AssistantProposalActions
-            canApply={pendingMessage.proposal.verification?.passed !== false}
+            blockingIssues={pendingPreviewValidation?.messages}
+            canApply={pendingMessage.proposal.verification?.passed !== false
+              && pendingPreviewValidation?.isValid !== false}
             hasExistingContent={conversation.hasExistingContent}
             isApplying={operation === 'apply'}
             isWorking={isWorking}

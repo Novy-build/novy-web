@@ -11,6 +11,8 @@ import {
   isTextFontWeight,
   normalizePadding,
   resolveEdgeInsets,
+  type ChatControlStyle,
+  type ChatStyle,
   DEFAULT_CHART_PALETTE,
   MAX_CHART_CATEGORIES,
   MAX_CHART_PALETTE,
@@ -34,6 +36,8 @@ import type { Project, ProjectSummary } from '@domain/entities/project';
 import type { ProjectDocument, Screen } from '@domain/entities/screen';
 import type {
   BehaviorDTO,
+  ChatControlStyleDTO,
+  ChatStyleDTO,
   ComponentNodeDTO,
   LegacyFormNodeDTO,
   LogicEdgeDTO,
@@ -747,7 +751,10 @@ function mapNodeToDto(node: ComponentNode): ComponentNodeDTO {
         y: node.y,
         w: node.w,
         h: node.h,
-        props: { ...node.props },
+        props: {
+          ...node.props,
+          ...(node.props.style ? { style: mapChatStyleToDto(node.props.style) } : {}),
+        },
       };
     case 'chart':
       return {
@@ -876,6 +883,58 @@ function mapNodeToDto(node: ComponentNode): ComponentNodeDTO {
         children: node.children.map(mapNodeToDto),
       };
   }
+}
+
+const CHAT_STYLE_OPTIONAL_KEYS = [
+  'headerTextSize',
+  'headerTextWeight',
+  'headerTextAlign',
+  'bubbleTextSize',
+  'bubbleTextWeight',
+  'bubbleMaxWidth',
+  'emptyTextSize',
+  'emptyTextAlign',
+  'inputTextSize',
+  'inputTextWeight',
+  'sendTextSize',
+  'sendTextWeight',
+] as const;
+
+/**
+ * Omits style tokens that only exist because the DTO-to-domain mapping filled
+ * in the backend contract's defaults. Without this, loading a persisted chat
+ * widget and serializing it again changes the saved document snapshot and
+ * publishing is incorrectly rejected as an unsaved edit.
+ */
+function mapChatStyleToDto(style: ChatStyle): ChatStyleDTO {
+  const result: Record<string, unknown> = {
+    headerTone: style.headerTone,
+    bubbleRadius: style.bubbleRadius,
+    userBubbleTone: style.userBubbleTone,
+    assistantBubbleTone: style.assistantBubbleTone,
+    composerTone: style.composerTone,
+    sendVariant: style.sendVariant,
+    border: style.border,
+    spacing: style.spacing,
+    citationsTone: style.citationsTone,
+  };
+  for (const key of CHAT_STYLE_OPTIONAL_KEYS) {
+    if (style[key] !== DEFAULT_CHAT_STYLE[key]) result[key] = style[key];
+  }
+  if (style.sendButton && !sameChatControlStyle(style.sendButton, DEFAULT_CHAT_STYLE.sendButton)) {
+    result.sendButton = style.sendButton as unknown as ChatControlStyleDTO;
+  }
+  if (style.composerInput && !sameChatControlStyle(style.composerInput, DEFAULT_CHAT_STYLE.composerInput)) {
+    result.composerInput = style.composerInput as unknown as ChatControlStyleDTO;
+  }
+  return result as unknown as ChatStyleDTO;
+}
+
+function sameChatControlStyle(
+  left: ChatControlStyle | undefined,
+  right: ChatControlStyle | undefined,
+): boolean {
+  return JSON.stringify(left ?? null) === JSON.stringify(right ?? null);
 }
 
 const CHART_HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
@@ -1131,7 +1190,17 @@ function mapNodeFromDto(dto: ComponentNodeDTO): ComponentNode {
         y: dto.y,
         w: dto.w,
         h: dto.h,
-        props: { ...dto.props, style: { ...DEFAULT_CHAT_STYLE, ...dto.props.style } },
+        // Keep an absent style absent: the backend contract treats chat styling
+        // as optional, and materializing defaults would make a freshly loaded
+        // manifest differ from the saved document until an unrelated edit
+        // triggers autosave. When a style exists, fill contract defaults for
+        // the domain type; serialization strips them again.
+        props: {
+          ...dto.props,
+          style: dto.props.style
+            ? { ...DEFAULT_CHAT_STYLE, ...structuredClone(dto.props.style) }
+            : undefined,
+        },
       };
     case 'chart':
       return {

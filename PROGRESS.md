@@ -1,6 +1,6 @@
 # Novy Frontend Progress
 
-**Last reviewed:** 2026-11-24
+**Last reviewed:** 2026-11-25
 
 This document inventories frontend capabilities that are implemented in the repository. Novy is
 currently a **web app and website builder**. Native mobile and desktop application generation are
@@ -991,7 +991,8 @@ The viewport presets represent responsive web layouts; they do not generate nati
 - [x] Debounced project autosave through the project repository. In-flight saves survive the
   Saving-state rerender; failures clear the busy state and retry; newer edits remain dirty until
   their own snapshot is saved. Remote saves send the current revision in `If-Match`, refresh after
-  a stale-revision conflict, and surface the backend message in the save status.
+  a stale-revision conflict, and surface the backend message in the save status. The displayed save
+  time starts from the loaded project's `updatedAt` instead of the generic idle label.
 - [x] `Ctrl/Cmd + Z` to undo.
 - [x] `Ctrl/Cmd + Shift + Z` to redo.
 - [x] `Ctrl/Cmd + D` to duplicate.
@@ -1236,10 +1237,13 @@ remains blocked until a production provider is explicitly selected and implement
 - [x] Backend Phase 4 adds `AppBlueprintV2` with bounded expressive design intent and a deterministic
   Project v14 lowering. The frontend parses V2 strictly, round-trips it for refinement/acceptance,
   and keeps existing V1 proposal rendering and acceptance unchanged when the flag is disabled.
-- [x] V2 validation failures display a clear retry/Standard message instead of a backend-outage
-  message.
-- [x] High-fidelity timeout errors identify the failing stage and suggest Terra Fast or Standard;
-  the disclosure notes that high fidelity can take several minutes.
+- [x] V2 validation failures display a clear retry/Standard message plus the safe failing field path
+  instead of a backend-outage message.
+- [x] Timeout errors identify the failing stage and suggest options appropriate to the selected quality
+  mode (Terra Fast or the other mode); both modes share a 120s stage / 300s total budget and no lower-
+  fidelity draft is substituted automatically.
+- [x] Assistant proposals are validated with the editor's `validateProject` before Apply: blocking
+  issues are shown in the sheet and Apply is disabled, and a programmatic accept is gated as well.
 - [x] Backend Phase 10 enables V2 in development while keeping production fail-closed until explicit
   operator rollout. The editor behavior is unchanged; rollback uses the existing V2 flag with no
   project-data migration. Aggregate operations metrics contain no user content.
@@ -1281,7 +1285,7 @@ remains blocked until a production provider is explicitly selected and implement
   choices with use cases in a scrollable **Choices** section; static option labels are curated in a
   shared dictionary, dynamic pickers explain the category and show up to five current values, and
   custom pickers such as the font selector supply explicit choices.
-- [x] Assistant generation/help requests use a dedicated five-minute browser timeout rather than the
+- [x] Assistant generation/help requests use a dedicated six-minute browser timeout rather than the
   shared 30-second API limit, allowing remote structured generation and repair to finish while
   retaining provider-neutral timeout feedback.
 - [x] Backend model deadlines map to that timeout feedback, while final invalid proposals display the
@@ -1496,6 +1500,9 @@ provider. Ollama remains the local generation/testing and embedding runtime.
 - [x] Deployment readiness panel reports the connected hosting providers or that none are
   configured, instead of a static backend-required label.
 - [x] Project validation before publishing.
+- [x] The handoff manifest preserves the persisted project snapshot: optional chat styling is not
+  materialized on load and contract defaults are stripped on save, so the backend does not reject a
+  freshly loaded project as unsaved.
 - [x] Build, Optimize, Provision, and Live progress driven by repository submission/status polling.
 - [x] Publishing progress uses theme-aware brand surfaces and readable state colors in light and
   dark mode.

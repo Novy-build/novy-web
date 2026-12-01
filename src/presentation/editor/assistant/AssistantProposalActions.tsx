@@ -5,13 +5,15 @@ interface AssistantProposalActionsProps {
   isWorking: boolean;
   isApplying: boolean;
   canApply: boolean;
+  /** Editor validation errors that block Apply, shown instead of a generic hint. */
+  blockingIssues?: string[];
   onAccept: () => Promise<void>;
   onRefine: () => void;
   onDiscard: () => void;
 }
 
 /** Kept outside the conversation scroller so the next step is always visible. */
-export function AssistantProposalActions({ hasExistingContent, isWorking, isApplying, canApply, onAccept, onRefine, onDiscard }: AssistantProposalActionsProps) {
+export function AssistantProposalActions({ hasExistingContent, isWorking, isApplying, canApply, blockingIssues = [], onAccept, onRefine, onDiscard }: AssistantProposalActionsProps) {
   const [confirming, setConfirming] = useState(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const applyRef = useRef<HTMLButtonElement>(null);
@@ -63,6 +65,14 @@ export function AssistantProposalActions({ hasExistingContent, isWorking, isAppl
         </div>
       ) : (
         <>
+          {!canApply && blockingIssues.length > 0 ? (
+            <div aria-live="polite" className="mb-2 rounded-tile bg-canvas p-2" role="alert">
+              <p className="text-xs font-semibold text-ink">This draft fails project validation</p>
+              <ul className="mt-1 list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink-muted">
+                {blockingIssues.map((message) => <li key={message}>{message}</li>)}
+              </ul>
+            </div>
+          ) : null}
           <p className="mb-2 text-xs text-ink-muted" role={isApplying ? 'status' : undefined}>
             {isApplying ? 'Applying your app and saving it to this project…' : canApply ? 'Not applied to your project yet.' : 'Resolve the check issues before using this draft.'}
           </p>

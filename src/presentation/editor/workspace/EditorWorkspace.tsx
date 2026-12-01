@@ -52,7 +52,10 @@ interface EditorWorkspaceProps {
 
 export function EditorWorkspace({ project, onRenameProject, onBack, onDeploy }: EditorWorkspaceProps) {
   const { runtimePreview } = useRepositories();
-  const [state, dispatch] = useReducer(editorReducer, createEditorState(project.document, project.projectType));
+  const [state, dispatch] = useReducer(
+    editorReducer,
+    createEditorState(project.document, project.projectType, project.updatedAt),
+  );
   const [mode, setMode] = useState<EditorMode>('design');
   const [leftSection, setLeftSection] = useState<LeftPanelSection>('layers');
   const [isLeftPanelOpen, setIsLeftPanelOpen] = useState(true);

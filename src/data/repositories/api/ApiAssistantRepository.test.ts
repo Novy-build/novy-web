@@ -299,7 +299,7 @@ describe('ApiAssistantRepository', () => {
       references: [],
       view: null,
       qualityMode: 'standard',
-    }, { timeout: 300_000 });
+    }, { timeout: 360_000 });
     expect(proposal.preview.document.screens[0]).toMatchObject({ id: 'screen_1', path: '/' });
     expect(proposal.preview.collections[0]?.fields[0]).toMatchObject({ id: 'field_1', key: 'title' });
     expect(proposal.verification).toMatchObject({ passed: true, repairAttempts: 1 });
@@ -329,7 +329,7 @@ describe('ApiAssistantRepository', () => {
     expect(post).toHaveBeenCalledWith(
       '/projects/project_1/assistant/proposals',
       expect.objectContaining({ prompt: '', images: [], references }),
-      { timeout: 300_000 },
+      { timeout: 360_000 },
     );
   });
 
@@ -512,7 +512,7 @@ describe('ApiAssistantRepository', () => {
       modelId: null,
       images: [],
       references: [],
-    }, { timeout: 300_000 });
+    }, { timeout: 360_000 });
     expect(answer.sources[0]).toMatchObject({ reference: 'S1', heading: 'Persistence' });
   });
 
@@ -806,7 +806,7 @@ describe('ApiAssistantRepository', () => {
     expect(post).toHaveBeenCalledWith(
       '/projects/project_1/assistant/proposals/proposal_v2/visual-review',
       expect.objectContaining({ qualityMode: 'high-fidelity', captures, baseRevision: 4 }),
-      { timeout: 300_000 },
+      { timeout: 360_000 },
     );
     expect(result.visualReview).toMatchObject({
       status: 'reviewed',

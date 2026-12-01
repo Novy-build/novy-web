@@ -18,6 +18,7 @@ import { generateId } from '@domain/ids';
 import { useRepositories } from '@main/providers/RepositoriesProvider';
 import { getActiveScreen, type EditorAction, type EditorState } from '../state/editorState';
 import { geometryAtBreakpoint } from '@domain/entities/componentNode';
+import { assistantPreviewValidation } from './assistantProposalPreview';
 
 export type AssistantMode = 'build' | 'help';
 export type AssistantProposalStatus = 'pending' | 'applied' | 'rejected' | 'superseded';
@@ -271,7 +272,7 @@ export function useAssistantConversation(
         ]);
       }
     } catch (error) {
-      appendAssistantMessage(mode, assistantErrorMessage(error));
+      appendAssistantMessage(mode, assistantErrorMessage(error, qualityMode));
     } finally {
       workingRef.current = false;
       setOperation(null);
@@ -282,6 +283,14 @@ export function useAssistantConversation(
     const message = messages.find((candidate) => candidate.id === messageId);
     if (!message?.proposal || message.status !== 'pending' || workingRef.current) return;
     if (message.proposal.verification?.passed === false) return;
+    const previewValidation = assistantPreviewValidation(message.proposal);
+    if (!previewValidation.isValid) {
+      appendAssistantMessage(
+        'build',
+        `This draft cannot be applied because it fails project validation. ${previewValidation.messages.join(' ')}`,
+      );
+      return;
+    }
     const review = message.proposal.visualReview;
     if (
       review?.required
@@ -311,7 +320,7 @@ export function useAssistantConversation(
       setMessages((previous) => previous.map((candidate) =>
         candidate.id === messageId ? { ...candidate, status: 'applied' } : candidate));
     } catch (error) {
-      appendAssistantMessage('build', assistantErrorMessage(error));
+      appendAssistantMessage('build', assistantErrorMessage(error, qualityMode));
     } finally {
       workingRef.current = false;
       setOperation(null);
@@ -474,7 +483,7 @@ function assistantCapabilitiesErrorMessage(error: unknown): string {
   }
 }
 
-function assistantErrorMessage(error: unknown): string {
+function assistantErrorMessage(error: unknown, qualityMode?: AssistantQualityMode): string {
   if (!(error instanceof AssistantError)) {
     return 'The assistant request failed. Try again.';
   }
@@ -496,7 +505,7 @@ function assistantErrorMessage(error: unknown): string {
     case 'network':
       return 'The Novy backend could not be reached. Your project was not changed.';
     case 'timeout':
-      return timeoutAssistantMessage(error.details);
+      return timeoutAssistantMessage(error.details, qualityMode);
     case 'validation':
       return validationAssistantMessage(error.details, error.message);
     case 'feasibility-blocked':
@@ -508,7 +517,7 @@ function assistantErrorMessage(error: unknown): string {
   }
 }
 
-function timeoutAssistantMessage(details: unknown): string {
+function timeoutAssistantMessage(details: unknown, qualityMode?: AssistantQualityMode): string {
   const stage = typeof details === 'object' && details !== null
     ? (details as { stage?: unknown }).stage
     : undefined;
@@ -521,9 +530,13 @@ function timeoutAssistantMessage(details: unknown): string {
     'visual-repair': 'repairing the visual match',
   };
   const activity = typeof stage === 'string' ? stageLabels[stage] : undefined;
-  return activity
-    ? `The selected model timed out while ${activity}. High fidelity can take several minutes; try again, choose GPT-6.1 Terra Fast, or switch to Standard. No lower-fidelity draft was substituted.`
-    : 'The selected assistant model took too long to finish. Try again or choose another model.';
+  if (!activity) {
+    return 'The selected assistant model took too long to finish. Try again or choose another model.';
+  }
+  if (qualityMode === 'high-fidelity') {
+    return `The selected model timed out while ${activity}. High fidelity can take several minutes; try again, choose GPT-6.1 Terra Fast, or switch to Standard. No lower-fidelity draft was substituted.`;
+  }
+  return `The selected model timed out while ${activity}. Standard mode allows up to two minutes per step; try again, choose GPT-6.1 Terra Fast, or switch to High fidelity for slower reasoning models. No lower-fidelity draft was substituted.`;
 }
 
 function validationAssistantMessage(details: unknown, envelopeMessage?: string): string {

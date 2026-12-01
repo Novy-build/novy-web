@@ -46,7 +46,7 @@ import { isRecord, readApiErrorEnvelope, type ApiHttpClient } from '../../api/ht
 import { mapScreenFromDto } from '../../mappers/project.mapper';
 import type { ScreenDTO } from '../../dto/project.dto';
 
-const ASSISTANT_REQUEST_TIMEOUT_MS = 300_000;
+const ASSISTANT_REQUEST_TIMEOUT_MS = 360_000;
 
 export class ApiAssistantRepository implements AssistantRepository {
   readonly isAvailable = true;

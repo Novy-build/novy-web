@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { createEdgePadding, createPadding } from '@domain/entities/componentNode';
 import type { Project } from '@domain/entities/project';
 import type { ProjectDocument, Screen } from '@domain/entities/screen';
-import type { ComponentNodeDTO, ProjectDTO, ScreenDTO } from '../dto/project.dto';
+import type { ChatNodeDTO, ComponentNodeDTO, ProjectDTO, ScreenDTO } from '../dto/project.dto';
 import { validateProject } from '@domain/validation/projectValidation';
 import { DEFAULT_APP_DESIGN_SYSTEM } from '@domain/entities/designSystem';
+import { RAG_CHAT_TEMPLATE } from '@data/templates/ragChatTemplate';
 import {
   mapProjectFromDto,
   mapProjectToDto,
@@ -144,6 +145,83 @@ describe('project mapper', () => {
 
     expect(restored.document.screens).toEqual(FIXTURE_PROJECT.document.screens);
     expect(mapProjectToDto(restored).schemaVersion).toBe(14);
+  });
+
+  it('preserves a chat node without style metadata across the persisted round trip', () => {
+    const dto = mapProjectToDto(FIXTURE_PROJECT);
+    dto.schemaVersion = 14;
+    dto.screens = [{
+      id: 'screen_chat',
+      name: 'Document chat',
+      path: '/chat',
+      nodes: [{
+        id: 'chat_widget',
+        type: 'chat',
+        x: 24,
+        y: 40,
+        w: 342,
+        h: 700,
+        props: {
+          title: 'Ask your document',
+          placeholder: 'Ask a question…',
+          sendLabel: 'Send',
+          emptyText: 'Ask your first question.',
+          showCitations: true,
+        },
+      }],
+      behaviors: [],
+      logicGraphs: [],
+    }];
+
+    expect(mapProjectToDto(mapProjectFromDto(dto))).toEqual(dto);
+  });
+
+  it('strips materialized defaults when serializing a partial chat style', () => {
+    const dto = mapProjectToDto(FIXTURE_PROJECT);
+    dto.schemaVersion = 14;
+    const node: ChatNodeDTO = {
+      id: 'chat_widget',
+      type: 'chat',
+      x: 24,
+      y: 40,
+      w: 342,
+      h: 700,
+      props: {
+        title: 'Ask your document',
+        placeholder: 'Ask a question…',
+        sendLabel: 'Send',
+        emptyText: 'Ask your first question.',
+        showCitations: true,
+        style: {
+          headerTone: 'canvas',
+          bubbleRadius: 'rounded',
+          userBubbleTone: 'accent',
+          assistantBubbleTone: 'canvas',
+          composerTone: 'canvas',
+          sendVariant: 'outline',
+          border: 'outlined',
+          spacing: 'spacious',
+          citationsTone: 'primary',
+        },
+      },
+    };
+    dto.screens = [{ id: 'screen_chat', name: 'Document chat', path: '/chat', nodes: [node], behaviors: [], logicGraphs: [] }];
+
+    expect(mapProjectToDto(mapProjectFromDto(dto))).toEqual(dto);
+  });
+
+  it('round-trips the document-chat starter without materializing contract defaults', () => {
+    const project: Project = {
+      id: 'project_chat',
+      name: RAG_CHAT_TEMPLATE.name,
+      projectType: RAG_CHAT_TEMPLATE.projectType === 'website' ? 'website' : 'app',
+      createdAt: new Date('2026-01-01T10:00:00.000Z'),
+      updatedAt: new Date('2026-01-02T12:30:00.000Z'),
+      document: { screens: RAG_CHAT_TEMPLATE.screens },
+    };
+    const persisted = mapProjectToDto(project);
+
+    expect(mapProjectToDto(mapProjectFromDto(persisted))).toEqual(persisted);
   });
 
   it('round-trips design tokens, screen appearance, reusable styles, icons, and responsive styling', () => {

@@ -5,6 +5,34 @@ first, and retain previous entries as project history.
 
 ## Unreleased
 
+### 2026-11-25 — Publish snapshot parity and honest save state
+
+#### Fixed
+- Chat widget DTO mapping no longer materializes contract defaults when a saved project has no style,
+  and serialization removes defaults filled only for the domain type. The generated-app manifest now
+  matches the stored project snapshot, so newly created document-chat projects publish without a
+  false `project_changed` conflict.
+- The editor save status is anchored to the loaded project's `updatedAt`, showing "Saved …" instead
+  of the generic "Changes save automatically" before the first in-session edit.
+
+#### Verification
+- Strict typecheck, 1,249 tests across 151 files (run with `--maxWorkers=2` to avoid a load-sensitive
+  lazy-route timing flake), and the Vite production build pass.
+
+### 2026-11-25 — Pre-Apply proposal validation and Standard timeout fix
+
+#### Fixed
+- Assistant proposal previews now run the editor's `validateProject` before Apply. Blocking issues are
+  listed in the draft actions, Apply is disabled, and `accept()` rejects an invalid draft even when
+  invoked outside the sheet.
+- Standard-mode timeout guidance no longer assumes high fidelity; it names the two-minute per-step
+  budget and suggests Terra Fast or High fidelity without implying an automatic fallback.
+- The browser assistant request deadline is now 360 seconds so the 300-second backend budget has room
+  for request and rendering overhead.
+
+#### Verification
+- Strict typecheck, 1,245 tests across 151 files, and the Vite production build pass.
+
 ### 2026-11-25 — V2 validation field details
 
 #### Fixed

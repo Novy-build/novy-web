@@ -116,6 +116,14 @@ describe('load', () => {
     expect(state.past).toHaveLength(0);
     expect(state.hasUnsavedChanges).toBe(false);
   });
+
+  it('anchors the saved timestamp to the loaded project revision', () => {
+    const savedAt = new Date('2026-01-02T12:30:00.000Z');
+    const state = createEditorState(DOCUMENT, 'app', savedAt);
+
+    expect(state.lastSavedAt).toEqual(savedAt);
+    expect(state.hasUnsavedChanges).toBe(false);
+  });
 });
 
 describe('ListView item design scope', () => {

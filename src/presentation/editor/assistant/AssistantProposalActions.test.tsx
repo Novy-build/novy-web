@@ -26,4 +26,23 @@ describe('AssistantProposalActions', () => {
     expect(screen.getByRole('button', { name: 'Applying…' })).toBeDisabled();
     expect(screen.getByRole('status')).toHaveTextContent('Applying your app');
   });
+
+  it('shows blocking validation issues and disables Apply', () => {
+    const onAccept = vi.fn().mockResolvedValue(undefined);
+    render(
+      <AssistantProposalActions
+        blockingIssues={['Bottom anchor references a component that is not on this screen.']}
+        canApply={false}
+        hasExistingContent={false}
+        isApplying={false}
+        isWorking={false}
+        onAccept={onAccept}
+        onDiscard={vi.fn()}
+        onRefine={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Bottom anchor references');
+    expect(screen.getByRole('button', { name: 'Use this app' })).toBeDisabled();
+  });
 });

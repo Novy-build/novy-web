@@ -72,7 +72,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
 function reduceEditorState(state: EditorState, action: EditorAction): EditorState {
   switch (action.type) {
     case 'document/set':
-      return createEditorState(action.document, state.projectType);
+      return createEditorState(action.document, state.projectType, state.lastSavedAt);
 
     case 'design/system':
       return pushHistory(state, (document) => ({
