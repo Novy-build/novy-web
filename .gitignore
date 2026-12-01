@@ -7,3 +7,11 @@ dist
 .DS_Store
 coverage
 
+# Markdown documents are not tracked unless explicitly listed below.
+*.md
+!/AGENTS.md
+!/CHANGELOGS.md
+!/MILESTONE.md
+!/PROGRESS.md
+!/README.md
+

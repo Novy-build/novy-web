@@ -5,6 +5,19 @@ first, and retain previous entries as project history.
 
 ## Unreleased
 
+### 2026-12-01 — Ignore non-essential Markdown files
+
+#### Changed
+- `.gitignore` now ignores all `*.md` files except the root `AGENTS.md`, `CHANGELOGS.md`,
+  `MILESTONE.md`, `PROGRESS.md`, and `README.md`. Rules apply to new/untracked files only; existing
+  tracked documents such as `ROADMAP.md` and `docs/*.md` remain in the repository.
+
+#### Verification
+- `git check-ignore -v --no-index` confirmed the five root exceptions are exempt and other root and
+  nested Markdown files match the ignore rule.
+- `npm run typecheck` — passed. `npm test -- --run --maxWorkers=2` — 151 test files and 1,249 tests
+  passed.
+
 ### 2026-12-01 — Source-available evaluation license and main branch replacement
 
 #### Added

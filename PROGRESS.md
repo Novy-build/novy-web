@@ -50,6 +50,9 @@ completed production backend integrations.
   non-commercial evaluation are permitted; production/commercial use, hosting, redistribution,
   derivative works, and authorship claims require written permission. Not an OSI open-source
   license and not a substitute for repository access control.
+- [x] `.gitignore` ignores all Markdown files except root `AGENTS.md`, `CHANGELOGS.md`,
+  `MILESTONE.md`, `PROGRESS.md`, and `README.md`. This affects new/untracked files only; already
+  tracked documents remain in version control.
 
 ### Implemented routes
 
@@ -1801,8 +1804,9 @@ Latest verification completed on 2026-12-01:
 
 - `npm run typecheck` — passed.
 - `npm test -- --run --maxWorkers=2` — 151 test files and 1,249 tests passed.
-- This task added a license and documentation only; no application source behavior changed and the
-  production build was not rerun.
+- `git check-ignore -v --no-index` — ignore rules and the five root exceptions verified.
+- These tasks added a license and repository configuration only; no application source behavior
+  changed and the production build was not rerun.
 
 Earlier verification completed on 2026-11-17:
 
