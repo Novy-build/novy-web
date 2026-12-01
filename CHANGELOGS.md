@@ -5,6 +5,21 @@ first, and retain previous entries as project history.
 
 ## Unreleased
 
+### 2026-12-01 — Remove non-essential Markdown files from version control
+
+#### Changed
+- Untracked (`git rm --cached`) the non-exempt Markdown documents: `CONVO_DEEPSEEK.md`,
+  `GATE_PLAN.md`, `ROADMAP.md`, `THINGS_TO_FIX.md`, and all `docs/*.md` files. They remain on local
+  disks and are now ignored by `.gitignore`, but no longer appear in the remote repository. Only
+  root `AGENTS.md`, `CHANGELOGS.md`, `MILESTONE.md`, `PROGRESS.md`, and `README.md` remain tracked.
+- Note: `AGENTS.md` references `ROADMAP.md` and `docs/pd6-traceability.md`; those handoff references
+  now point to files that are no longer version controlled.
+
+#### Verification
+- `git ls-files '*.md'` lists only the five exempt root files.
+- `npm run typecheck` — passed. `npm test -- --run --maxWorkers=2` — 151 test files and 1,249 tests
+  passed.
+
 ### 2026-12-01 — Ignore non-essential Markdown files
 
 #### Changed
