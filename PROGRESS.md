@@ -1,6 +1,6 @@
 # Novy Frontend Progress
 
-**Last reviewed:** 2026-11-25
+**Last reviewed:** 2026-12-01
 
 This document inventories frontend capabilities that are implemented in the repository. Novy is
 currently a **web app and website builder**. Native mobile and desktop application generation are
@@ -46,6 +46,10 @@ completed production backend integrations.
 - [x] Detailed `ROADMAP.md` backend handoff for reproducing the connected Auth and Logic-node runtime
   contracts, including exact paths/payloads, immutable action resolution, supporting persistence and
   middleware, security boundaries, migrations, and expected backend/frontend verification results.
+- [x] Custom source-available evaluation `LICENSE`: public cloning, inspection, and local private
+  non-commercial evaluation are permitted; production/commercial use, hosting, redistribution,
+  derivative works, and authorship claims require written permission. Not an OSI open-source
+  license and not a substitute for repository access control.
 
 ### Implemented routes
 
@@ -1793,7 +1797,14 @@ The repository includes automated coverage for:
   canvas interactions, alignment, layers, inspector, logic, data, preview, deployment, and shared
   UI components.
 
-Verification completed on 2026-11-17:
+Latest verification completed on 2026-12-01:
+
+- `npm run typecheck` — passed.
+- `npm test -- --run --maxWorkers=2` — 151 test files and 1,249 tests passed.
+- This task added a license and documentation only; no application source behavior changed and the
+  production build was not rerun.
+
+Earlier verification completed on 2026-11-17:
 
 - `npm run typecheck` — passed.
 - `npm test -- --run` — 114 test files and 950 tests passed.

@@ -5,6 +5,25 @@ first, and retain previous entries as project history.
 
 ## Unreleased
 
+### 2026-12-01 — Source-available evaluation license and main branch replacement
+
+#### Added
+- Added a custom source-available evaluation `LICENSE`. The public repository may be cloned,
+  inspected, and run locally for private non-commercial evaluation, while production/commercial
+  use, hosting, redistribution, derivative works, and authorship claims require written permission.
+  This is a legal restriction, not access control: the repository remains public and anyone can
+  still clone it.
+
+#### Changed
+- Replaced the `main` branch with the former `full-feat` history locally and on `origin`. The old
+  local `main` was deleted, `full-feat` was renamed to `main`, `origin/main` was force-updated to
+  the former `full-feat` tip, and `origin/full-feat` was deleted. GitHub's default branch remains
+  `main`. No application source files changed.
+
+#### Verification
+- `npm run typecheck` — passed.
+- `npm test -- --run --maxWorkers=2` — 151 test files and 1,249 tests passed.
+
 ### 2026-11-25 — Publish snapshot parity and honest save state
 
 #### Fixed
